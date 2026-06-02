@@ -1,0 +1,65 @@
+{
+  "name": "pomotodo",
+  "version": "0.1.0",
+  "description": "A tiny always-on-top Pomodoro Todo timer for Windows.",
+  "main": "dist-electron/main.js",
+  "author": "PomoTodo",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -k \"vite\" \"tsc -p electron/tsconfig.json --watch\" \"wait-on dist-electron/main.js http://127.0.0.1:5173 && electron .\"",
+    "typecheck": "tsc --noEmit && tsc -p electron/tsconfig.json --noEmit",
+    "build": "tsc && tsc -p electron/tsconfig.json && vite build",
+    "clean:release": "node scripts/cleanRelease.cjs",
+    "dist": "npm run build && electron-builder --win portable && npm run clean:release",
+    "dist:setup": "npm run build && electron-builder --win nsis"
+  },
+  "dependencies": {
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.1.1",
+    "vite": "^7.2.6",
+    "typescript": "^5.9.3",
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12",
+    "concurrently": "^9.2.1",
+    "wait-on": "^9.0.3",
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3"
+  },
+  "build": {
+    "appId": "com.pomotodo.app",
+    "productName": "PomoTodo",
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "afterPack": "scripts/afterPack.cjs",
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "PomoTodo.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "artifactName": "PomoTodo Setup.exe"
+    }
+  }
+}
